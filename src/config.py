@@ -10,8 +10,9 @@ def get_required_env(name: str) -> str:
     return value.strip()
 
 
-HOST = os.getenv('POSTGRES_HOST' or "localhost")
-PORT = int(os.getenv('POSTGRES_PORT' or "5432"))
+HOST = os.getenv('POSTGRES_HOST', "localhost")
+PORT = int(os.getenv('POSTGRES_PORT', "5432"))
 USER = get_required_env('POSTGRES_USER')
 PASSWORD = get_required_env('POSTGRES_PASSWORD')
 DB = get_required_env('POSTGRES_DB')
+J_SEARCH_API_KEY = get_required_env('JSEARCH_API_KEY')

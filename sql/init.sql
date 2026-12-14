@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS raw_job_postings(
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     extraction_run_id UUID NOT NULL REFERENCES pipeline_runs(run_id),
     source VARCHAR(50) NOT NULL,
-    source_job_id VARCHAR(255),
+    source_job_id TEXT,
     extracted_at TIMESTAMPTZ NOT NULL,
     raw_payload JSONB NOT NULL
 );
@@ -29,8 +29,8 @@ CREATE INDEX IF NOT EXISTS idx_raw_run_id ON raw_job_postings(extraction_run_id)
 
 CREATE TABLE IF NOT EXISTS stg_job_postings(
     source VARCHAR(50) NOT NULL,
-    job_id VARCHAR(255) NOT NULL,
-    job_title VARCHAR(255) NOT NULL,
+    job_id TEXT NOT NULL,
+    job_title TEXT NOT NULL,
     company_name VARCHAR,
     location VARCHAR,
     employment_type VARCHAR,
