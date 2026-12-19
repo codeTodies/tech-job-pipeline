@@ -1,6 +1,8 @@
 from datetime import datetime, timezone
 from psycopg2.extras import RealDictCursor, execute_values
 import uuid
+import math
+
 def clean_text(value):
     if value is None:
         return None
@@ -26,6 +28,8 @@ def parse_salary(value):
     except (ValueError, TypeError):
         return None, ("INVALID_SALARY_FORMAT", f"Cannot parse salary value: {value!r}")
 
+    if not math.isfinite(num):
+        return None, ("INVALID_SALARY_VALUE", f"Salary must be finite: {num}")
     if num < 0:
         return None, ("INVALID_SALARY_VALUE", f"Salary cannot be negative: {num}")
 
@@ -48,6 +52,8 @@ def parse_posted_date(value):
 
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
+    else:
+        dt = dt.astimezone(timezone.utc)
 
     return dt, None
 
@@ -262,9 +268,6 @@ def run_transform(conn, extraction_run_id):
                     "retryable": False,
                 })
             else:
-                cleaned["last_raw_id"] = raw_row["id"]
-                cleaned["extracted_at"] = raw_row["extracted_at"]
-                cleaned["last_processed_run_id"] = transform_run_id
                 clean_records.append(cleaned)
 
         deduped_records = deduplicate_records(clean_records)
@@ -285,20 +288,28 @@ def run_transform(conn, extraction_run_id):
         return transform_run_id
 
     except Exception as exc:
-        conn.rollback()
-        finish_transform_run(
-            conn,
-            run_id=transform_run_id,
-            status="FAILED",
-            error_summary=str(exc),
-        )
-        conn.commit()
+        try:
+            conn.rollback()
+            finish_transform_run(
+                conn,
+                run_id=transform_run_id,
+                status="FAILED",
+                error_summary=str(exc),
+            )
+            conn.commit() 
+        except Exception as cleanup_exc: 
+            print(f"[ERROR] Failed to mark run {transform_run_id} as FAILED: {cleanup_exc}")
         raise
 
 if __name__ == "__main__":
-    import sys
     from src.database import get_connection
-    extraction_run_id = sys.argv[1]
+    import argparse
+    parser = argparse.ArgumentParser(
+        description="Transform raw job postings for a given extraction run."
+    )
+    parser.add_argument("extraction_run_id", type=uuid.UUID, help="UUID of the extraction run in pipeline_runs")
+    args = parser.parse_args()
+    extraction_run_id = str(args.extraction_run_id)
     with get_connection() as conn:
         run_id = run_transform(conn, extraction_run_id)
         print(f"Transform completed: {run_id}")

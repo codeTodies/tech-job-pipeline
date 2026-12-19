@@ -25,19 +25,20 @@ def test_parse_salary_invalid_format(raw_value):
     assert err[0] == "INVALID_SALARY_FORMAT"
 
 
-@pytest.mark.parametrize("raw_value", [-20000, "-5000"])
-def test_parse_salary_negative_number(raw_value):
+@pytest.mark.parametrize("raw_value", ["nan", "inf", "-inf", float("nan"), float("inf"), -20000, "-5000"])
+def test_parse_salary_invalid_value(raw_value):
     value, err = transform.parse_salary(raw_value)
 
     assert value is None
     assert err[0] == "INVALID_SALARY_VALUE"
 
 
-@pytest.mark.parametrize("raw_value", ["2026-12-13T08:52:28Z", "2026-12-13T08:52:28", "  2026-12-13T08:52:28  ", " 2026-12-13T08:52:28Z  "])
+@pytest.mark.parametrize("raw_value", ["2026-12-13T08:52:28Z", "2026-12-13T08:52:28", "  2026-12-13T08:52:28  ", " 2026-12-13T08:52:28Z  ", "2026-12-13T15:52:28+07:00"])
 def test_parse_posted_date_valid(raw_value):
     value, err = transform.parse_posted_date(raw_value)
 
     assert value == datetime(2026,12,13,8,52,28, tzinfo=timezone.utc)
+    assert value.tzinfo == timezone.utc
     assert err is None
 
 @pytest.mark.parametrize("raw_value", ["", "   ", None])
