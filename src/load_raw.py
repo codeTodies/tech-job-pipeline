@@ -9,7 +9,7 @@ def start_run(conn, run_type: str = "EXTRACT_ONLY", status = "RUNNING") -> str:
     with conn.cursor() as cur:
         cur.execute("""INSERT INTO pipeline_runs(run_id, run_type, status, start_time)
                         VALUES(%s,%s,%s, NOW())""", (run_id, run_type, status))
-        conn.commit()
+    conn.commit()
     return run_id
 
 def insert_raw_jobs(conn, run_id: str, source: str, jobs: list[dict]) ->int :
@@ -38,22 +38,27 @@ def finish_run(conn, run_id: str, status: str, records_received: int = 0, raw_ro
                         WHERE run_id = %s""", (status, records_received, raw_rows_inserted, error_summary, run_id))
     conn.commit()
 
-def run_raw_load(query: str,num_pages: int = 1):
-    conn = database.get_connection()
-    record_received = 0
+def run_raw_load(conn, query: str,num_pages: int = 1, source: str = "jsearch") -> str:
+    records_received = 0
     raw_rows_inserted = 0
+    run_id = start_run(conn)
     try:
-        run_id = start_run(conn)
+        jobs = extract.fetch_jobs(query, num_pages)
+        records_received = len(jobs)
+        raw_rows_inserted = insert_raw_jobs(conn, run_id, source, jobs)
+        finish_run(conn, run_id, "SUCCESS", records_received, raw_rows_inserted)
+        return run_id
+    except Exception as exc:
         try:
-            jobs = extract.fetch_jobs(query, num_pages)
-            record_received = len(jobs)
-            raw_rows_inserted = insert_raw_jobs(conn, run_id, "jsearch", jobs)
-            finish_run(conn, run_id, "SUCCESS", record_received, raw_rows_inserted)
-        except Exception as e:
-            finish_run(conn, run_id, "FAILED", record_received, raw_rows_inserted, f"{type(e).__name__}: {e}")
-            raise
-    finally:
-        conn.close()
+            conn.rollback()
+            finish_run(conn, run_id, "FAILED", records_received, raw_rows_inserted, f"{type(exc).__name__}: {exc}")
+        except Exception as cleanup_exc:
+            print(f"[ERROR] Failed to mark run {run_id} as FAILED: {cleanup_exc}")
+        raise
 
 if __name__ == "__main__":
-    run_raw_load("data engineer", 1)
+    conn = database.get_connection()
+    try:
+        run_raw_load(conn, "data engineer", 1)
+    finally: 
+        conn.close()

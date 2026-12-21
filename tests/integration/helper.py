@@ -26,3 +26,20 @@ def seed_raw_job(conn, extraction_run_id, payload, source="jsearch", source_job_
         raw_id = cur.fetchone()[0]
     conn.commit()
     return raw_id
+
+def make_valid_payload(**overrides) -> dict:
+    payload = {
+        "job_id": "job-001",
+        "job_title": "Data Engineer",
+        "employer_name": "Acme Corp",
+        "job_city": "Ho Chi Minh City",
+        "job_country": "VN",
+        "job_employment_type": "FULLTIME",
+        "job_min_salary": 2000,
+        "job_max_salary": 3000,
+        "job_salary_currency": "USD",
+        "job_posted_at_datetime_utc": "2026-12-13T08:00:00Z",
+        "job_apply_link": "https://example.com/jobs/1",
+    }
+    payload.update(overrides)
+    return payload

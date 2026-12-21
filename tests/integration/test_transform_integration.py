@@ -4,26 +4,9 @@ from psycopg2.extras import RealDictCursor
 import pytest
 
 from src import transform
-from tests.integration.helper import seed_extraction_run, seed_raw_job
+from tests.integration.helper import seed_extraction_run, seed_raw_job, make_valid_payload
 
 pytestmark = pytest.mark.integration
-
-def make_valid_payload(**overrides) -> dict:
-    payload = {
-        "job_id": "job-001",
-        "job_title": "Data Engineer",
-        "employer_name": "Acme Corp",
-        "job_city": "Ho Chi Minh City",
-        "job_country": "VN",
-        "job_employment_type": "FULLTIME",
-        "job_min_salary": 2000,
-        "job_max_salary": 3000,
-        "job_salary_currency": "USD",
-        "job_posted_at_datetime_utc": "2026-12-13T08:00:00Z",
-        "job_apply_link": "https://example.com/jobs/1",
-    }
-    payload.update(overrides)
-    return payload
 
 def test_transform_idempotency_rerun_does_not_duplicate(db_conn):
     t1 = datetime(2026, 12, 13, 8, 0, 0,tzinfo=timezone.utc)
