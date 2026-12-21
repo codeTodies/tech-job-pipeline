@@ -1,6 +1,8 @@
 import uuid
 from datetime import datetime, timezone
+
 from psycopg2.extras import Json
+
 
 def seed_extraction_run(conn, status="SUCCESS")->str:
     run_id = str(uuid.uuid4())

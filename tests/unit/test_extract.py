@@ -1,4 +1,5 @@
 from unittest.mock import MagicMock
+
 import pytest
 import requests
 
@@ -59,7 +60,10 @@ def test_fetch_jobs_recovers_after_retries(status_code, monkeypatch):
     assert result == [{"job_id": "1"}]
     assert mock_get.call_count == 3
 
-@pytest.mark.parametrize("payload, expected", [({"data": {"jobs": [{"job_id": "1"}]}}, [{"job_id": "1"}]), ({"data": None}, []), ({}, [])])
+@pytest.mark.parametrize("payload, expected", 
+                         [({"data": {"jobs": [{"job_id": "1"}]}}, [{"job_id": "1"}]), 
+                          ({"data": None}, []), 
+                          ({}, [])])
 def test_fetch_job_returns_expected_jobs(payload, expected, monkeypatch):
     monkeypatch.setattr(extract.fetch_jobs.retry, "sleep", lambda _: None)
     mock_get = MagicMock(return_value=make_ok_response(payload))

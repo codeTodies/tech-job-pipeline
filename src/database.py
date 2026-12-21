@@ -1,5 +1,7 @@
 import psycopg2
+
 from src import config
+
 
 def get_connection():
     try:

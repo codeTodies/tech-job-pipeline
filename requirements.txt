@@ -9,5 +9,6 @@ Pygments==2.21.0
 pytest==9.2.0
 python-dotenv==1.2.4
 requests==2.34.2
+ruff==0.17.8
 tenacity==9.2.1
 urllib3==2.8.0

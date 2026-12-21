@@ -1,6 +1,8 @@
 import os
+
 import psycopg2
 import pytest
+
 from src import config
 
 TEST_DB = os.getenv("POSTGRES_TEST_DB", "tech_jobs_test")

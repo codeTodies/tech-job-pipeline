@@ -1,6 +1,9 @@
 import argparse
-from src import load_raw, transform, database
 import uuid
+
+from src import database, load_raw, transform
+
+
 def cleanup_orphaned_runs(conn, timeout_minutes: int =60) -> int:
     if timeout_minutes <= 0:
         raise ValueError(f"Timeout minutes cannot be negative or Zero: {timeout_minutes}")
@@ -87,7 +90,12 @@ def main(argv: list[str] | None = None):
     conn = database.get_connection()
     try:
         reprocess_run_id = str(args.reprocess_run_id) if args.reprocess_run_id else None
-        result = run_pipeline(conn, mode=args.mode, query=args.query, num_pages=args.num_pages, reprocess_run_id=reprocess_run_id,orphan_timeout_minutes=args.orphan_timeout_minutes)
+        result = run_pipeline(conn, 
+                              mode=args.mode, 
+                              query=args.query, 
+                              num_pages=args.num_pages, 
+                              reprocess_run_id=reprocess_run_id, 
+                              orphan_timeout_minutes=args.orphan_timeout_minutes)
         print(result)
     finally:
         conn.close()

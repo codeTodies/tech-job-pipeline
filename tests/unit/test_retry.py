@@ -1,13 +1,17 @@
 import pytest
 import requests
+
 from src import retry
+
 
 def make_http_error(status_code: int) -> requests.exceptions.HTTPError:
     resp = requests.Response()
     resp.status_code = status_code
     return requests.exceptions.HTTPError(f"HTTP {status_code}", response=resp)
 
-@pytest.mark.parametrize("exc", [requests.exceptions.Timeout(), requests.exceptions.ReadTimeout(), requests.exceptions.ConnectionError(),])
+@pytest.mark.parametrize("exc", [requests.exceptions.Timeout(), 
+                                 requests.exceptions.ReadTimeout(), 
+                                 requests.exceptions.ConnectionError(),])
 def test_is_retryable_error_timeout_and_connection_error(exc):
     assert retry.is_retryable_error(exc) is True
 

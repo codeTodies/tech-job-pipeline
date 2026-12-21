@@ -1,7 +1,9 @@
-from datetime import datetime, timezone
-from psycopg2.extras import RealDictCursor, execute_values
-import uuid
 import math
+import uuid
+from datetime import datetime, timezone
+
+from psycopg2.extras import RealDictCursor, execute_values
+
 
 def clean_text(value):
     if value is None:
@@ -302,8 +304,9 @@ def run_transform(conn, extraction_run_id):
         raise
 
 if __name__ == "__main__":
-    from src.database import get_connection
     import argparse
+
+    from src.database import get_connection
     parser = argparse.ArgumentParser(
         description="Transform raw job postings for a given extraction run."
     )

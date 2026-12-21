@@ -1,10 +1,6 @@
 import requests
-from tenacity import (
-    retry,
-    retry_if_exception,
-    stop_after_attempt,
-    wait_exponential_jitter
-)
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential_jitter
+
 
 def is_retryable_error(exc):
     if isinstance(exc, (requests.exceptions.Timeout, requests.exceptions.ConnectionError)):
@@ -24,7 +20,11 @@ def log_retry(retry_state):
         f"Retrying in {sleep_time:.1f}s..."
     )
 
-api_retry = retry(retry=retry_if_exception(is_retryable_error), stop=stop_after_attempt(3), wait=wait_exponential_jitter(multiplier=2, max=16), reraise=True, before_sleep=log_retry)
+api_retry = retry(retry=retry_if_exception(is_retryable_error), 
+                  stop=stop_after_attempt(3), 
+                  wait=wait_exponential_jitter(multiplier=2, max=16), 
+                  reraise=True, 
+                  before_sleep=log_retry)
 
 if __name__ == "__main__":
     counts = {"temp": 0, "fixed": 0}

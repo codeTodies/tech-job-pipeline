@@ -1,4 +1,5 @@
 import requests
+
 from src import config
 from src.retry import api_retry
 

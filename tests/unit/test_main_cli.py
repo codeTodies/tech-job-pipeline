@@ -1,4 +1,5 @@
 import uuid
+
 import pytest
 
 from src.main import parse_args
@@ -15,7 +16,10 @@ def test_parse_args_defaults():
     assert args.orphan_timeout_minutes == 60
 
 def test_parse_args_extract_only_custom_options():
-    args = parse_args(["--mode", "EXTRACT_ONLY", "--query", "python backend", "--num-pages", "3", "--orphan-timeout-minutes", "30"])
+    args = parse_args(["--mode", "EXTRACT_ONLY", 
+                       "--query", "python backend", 
+                       "--num-pages", "3", 
+                       "--orphan-timeout-minutes", "30"])
     assert args.mode == "EXTRACT_ONLY"
     assert args.query == "python backend"
     assert args.num_pages == 3
@@ -29,10 +33,14 @@ def test_parse_args_transform_only_with_valid_uuid():
     assert str(args.reprocess_run_id) == VALID_UUID
 
 @pytest.mark.parametrize("argv, expected_err", [(["--mode", "TRANSFORM_ONLY"],"--reprocess-run-id is required"), 
-                                                (["--mode", "FULL", "--reprocess-run-id", VALID_UUID], "can only be used"), 
-                                                (["--mode", "EXTRACT_ONLY", "--reprocess-run-id", VALID_UUID], "can only be used"), 
-                                                (["--mode", "TRANSFORM_ONLY", "--reprocess-run-id", "not-a-uuid"], "invalid UUID value"), 
-                                                (["--num-pages", "0"], "--num-pages"),(["--orphan-timeout-minutes", "0"], "--orphan-timeout-minutes"), 
+                                                (["--mode", "FULL", 
+                                                  "--reprocess-run-id", VALID_UUID], "can only be used"), 
+                                                (["--mode", "EXTRACT_ONLY", 
+                                                  "--reprocess-run-id", VALID_UUID], "can only be used"), 
+                                                (["--mode", "TRANSFORM_ONLY", 
+                                                  "--reprocess-run-id", "not-a-uuid"], "invalid UUID value"), 
+                                                (["--num-pages", "0"], "--num-pages"),
+                                                (["--orphan-timeout-minutes", "0"], "--orphan-timeout-minutes"), 
                                                 (["--mode", "INVALID"], "invalid choice"),
                                                 (["--num-pages", "-5"], "--num-pages"),])
 def test_parse_args_invalid_arguments(argv, expected_err, capsys):

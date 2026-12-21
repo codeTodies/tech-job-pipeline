@@ -1,11 +1,11 @@
 import uuid
 from unittest.mock import MagicMock
 
-from psycopg2.extras import RealDictCursor
 import pytest
+from psycopg2.extras import RealDictCursor
 
 from src import extract, main
-from tests.integration.helper import seed_extraction_run, seed_raw_job, make_valid_payload
+from tests.integration.helper import make_valid_payload, seed_extraction_run, seed_raw_job
 
 pytestmark = pytest.mark.integration
 

@@ -1,7 +1,8 @@
 import uuid
-from src import database
-from src import extract
+
 from psycopg2.extras import Json
+
+from src import database, extract
 
 
 def start_run(conn, run_type: str = "EXTRACT_ONLY", status = "RUNNING") -> str:
@@ -27,7 +28,12 @@ def insert_raw_jobs(conn, run_id: str, source: str, jobs: list[dict]) ->int :
             raise
     return inserted
 
-def finish_run(conn, run_id: str, status: str, records_received: int = 0, raw_rows_inserted: int = 0, error_summary: str | None = None):
+def finish_run(conn, 
+               run_id: str, 
+               status: str, 
+               records_received: int = 0, 
+               raw_rows_inserted: int = 0, 
+               error_summary: str | None = None):
     with conn.cursor() as cur:
         cur.execute("""UPDATE pipeline_runs
                        SET status = %s,

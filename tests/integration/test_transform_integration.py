@@ -1,10 +1,11 @@
 from datetime import datetime, timezone
+
 import psycopg2
-from psycopg2.extras import RealDictCursor
 import pytest
+from psycopg2.extras import RealDictCursor
 
 from src import transform
-from tests.integration.helper import seed_extraction_run, seed_raw_job, make_valid_payload
+from tests.integration.helper import make_valid_payload, seed_extraction_run, seed_raw_job
 
 pytestmark = pytest.mark.integration
 
@@ -69,7 +70,12 @@ def test_older_snapshot_does_not_overwrite_newer_staging(db_conn):
 def test_transform_partial_error_preserves_raw_data(db_conn):
     extraction_run_id = seed_extraction_run(db_conn)
     seed_raw_job(db_conn,extraction_run_id=extraction_run_id, source_job_id="job-ok", payload=make_valid_payload(job_id="job-ok"))
-    bad_raw_id = seed_raw_job(db_conn,extraction_run_id=extraction_run_id, source_job_id="job-bad", payload=make_valid_payload(job_id="job-bad", job_min_salary=5000, job_max_salary=2000))
+    bad_raw_id = seed_raw_job(db_conn,
+                              extraction_run_id=extraction_run_id, 
+                              source_job_id="job-bad", 
+                              payload=make_valid_payload(job_id="job-bad", 
+                                                         job_min_salary=5000, 
+                                                         job_max_salary=2000))
     t_run_id = transform.run_transform(db_conn, extraction_run_id)
     with db_conn.cursor(cursor_factory=RealDictCursor) as cur:
         cur.execute("SELECT * FROM stg_job_postings")

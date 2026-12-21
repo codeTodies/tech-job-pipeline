@@ -1,10 +1,19 @@
-import pytest
-from src import transform
-from datetime import datetime, timezone
 import uuid
+from datetime import datetime, timezone
+
+import pytest
+
+from src import transform
+
 
 # TEST TRANSFORM HELPER
-@pytest.mark.parametrize("raw_value, expected", [("100000", 100000.0), ("20000.50", 20000.50),(" 12000 ", 12000.0), ("0", 0.0), (25000, 25000.0), (20000.5, 20000.5), (0,0.0)])
+@pytest.mark.parametrize("raw_value, expected", [("100000", 100000.0), 
+                                                 ("20000.50", 20000.50),
+                                                 (" 12000 ", 12000.0), 
+                                                 ("0", 0.0), 
+                                                 (25000, 25000.0), 
+                                                 (20000.5, 20000.5), 
+                                                 (0,0.0)])
 def test_parse_salary_valid(raw_value, expected):
     value, err = transform.parse_salary(raw_value)
     assert value == expected
@@ -33,7 +42,11 @@ def test_parse_salary_invalid_value(raw_value):
     assert err[0] == "INVALID_SALARY_VALUE"
 
 
-@pytest.mark.parametrize("raw_value", ["2026-12-13T08:52:28Z", "2026-12-13T08:52:28", "  2026-12-13T08:52:28  ", " 2026-12-13T08:52:28Z  ", "2026-12-13T15:52:28+07:00"])
+@pytest.mark.parametrize("raw_value", ["2026-12-13T08:52:28Z", 
+                                       "2026-12-13T08:52:28", 
+                                       "  2026-12-13T08:52:28  ", 
+                                       " 2026-12-13T08:52:28Z  ", 
+                                       "2026-12-13T15:52:28+07:00"])
 def test_parse_posted_date_valid(raw_value):
     value, err = transform.parse_posted_date(raw_value)
 
